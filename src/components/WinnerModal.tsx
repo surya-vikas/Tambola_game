@@ -33,12 +33,12 @@ export function WinnerModal({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (name.trim()) {
-      onConfirm(name.trim());
-      setName("");
-      setVerifyNumber("");
-      setVerificationResult(null);
-    }
+    if (!name.trim()) return;
+
+    onConfirm(name.trim());
+    setName("");
+    setVerifyNumber("");
+    setVerificationResult(null);
   };
 
   const handleVerify = () => {
@@ -60,7 +60,12 @@ export function WinnerModal({
   if (!category) return null;
 
   return (
-    <Dialog open={isOpen} onOpenChange={() => {}}>
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) handleCancel();
+      }}
+    >
       <DialogContent className="panel-glass border-primary/30 sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-3 text-2xl font-display text-primary">
@@ -69,12 +74,13 @@ export function WinnerModal({
           </DialogTitle>
         </DialogHeader>
 
-        {/* Ticket Verification Section */}
+        {/* Ticket Verification */}
         <div className="bg-muted/30 rounded-xl p-4 border border-primary/20">
           <label className="text-sm font-semibold text-primary mb-2 block flex items-center gap-2">
             <Search className="w-4 h-4" />
             Verify Ticket Number
           </label>
+
           <div className="flex gap-2">
             <Input
               type="text"
@@ -86,7 +92,7 @@ export function WinnerModal({
                 setVerifyNumber(val);
                 setVerificationResult(null);
               }}
-              placeholder="Enter number (1-90)"
+              placeholder="Enter number (1–90)"
               className="bg-background/50 border-primary/30"
             />
 
@@ -103,6 +109,7 @@ export function WinnerModal({
               Verify
             </Button>
           </div>
+
           {verificationResult && (
             <div
               className={`mt-3 flex items-center gap-2 p-2 rounded-lg ${
@@ -130,6 +137,7 @@ export function WinnerModal({
           )}
         </div>
 
+        {/* Winner Name */}
         <form onSubmit={handleSubmit} className="space-y-4 mt-2">
           <div>
             <label className="text-sm text-muted-foreground mb-2 block">
@@ -143,6 +151,7 @@ export function WinnerModal({
               autoFocus
             />
           </div>
+
           <div className="flex gap-3">
             <Button
               type="button"

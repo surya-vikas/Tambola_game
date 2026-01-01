@@ -1,11 +1,19 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
-import { GameState, PrizeCategory, Winner, PRIZE_ORDER } from '@/types/tambola';
+import { useState, useCallback, useEffect, useRef } from "react";
+import { GameState, PrizeCategory, Winner, PRIZE_ORDER } from "@/types/tambola";
 
-const CALL_INTERVAL = 6 ; // seconds
+const CALL_INTERVAL = 6;
 
 const numberWords: Record<number, string> = {
-  0: 'zero', 1: 'one', 2: 'two', 3: 'three', 4: 'four',
-  5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine',
+  0: "zero",
+  1: "one",
+  2: "two",
+  3: "three",
+  4: "four",
+  5: "five",
+  6: "six",
+  7: "seven",
+  8: "eight",
+  9: "nine",
 };
 
 export function useTambolaGame() {
@@ -24,26 +32,43 @@ export function useTambolaGame() {
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const availableNumbersRef = useRef<number[]>([]);
 
+  /* 🧊 HARD TIMER KILL */
+  const clearAllTimers = () => {
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+  };
+
+  /* 🔊 SPEECH */
   const speak = useCallback((text: string) => {
-    if ('speechSynthesis' in window) {
+    if ("speechSynthesis" in window) {
       window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.rate = 0.9;
-      utterance.pitch = 1;
-      utterance.volume = 1;
-      window.speechSynthesis.speak(utterance);
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = 0.9;
+      u.volume = 1;
+      window.speechSynthesis.speak(u);
     }
   }, []);
 
-  const announceNumber = useCallback((num: number) => {
-    const digits = num.toString().split('').map(d => numberWords[parseInt(d)]).join(' ');
-    const announcement = `Number ${num}. ${digits}.`;
-    speak(announcement);
-  }, [speak]);
+  /* 📢 ANNOUNCE NUMBER */
+  const announceNumber = useCallback(
+    (num: number) => {
+      const digits = num
+        .toString()
+        .split("")
+        .map((d) => numberWords[+d])
+        .join(" ");
+      speak(`Number ${num}. ${digits}.`);
+    },
+    [speak]
+  );
 
+  /* 🎯 CALL NEXT NUMBER */
   const callNextNumber = useCallback(() => {
     if (availableNumbersRef.current.length === 0) {
-      setGameState(prev => ({
+      clearAllTimers();
+      setGameState((prev) => ({
         ...prev,
         isRunning: false,
         isGameComplete: true,
@@ -52,11 +77,12 @@ export function useTambolaGame() {
       return;
     }
 
-    const randomIndex = Math.floor(Math.random() * availableNumbersRef.current.length);
-    const number = availableNumbersRef.current[randomIndex];
-    availableNumbersRef.current.splice(randomIndex, 1);
+    const index = Math.floor(
+      Math.random() * availableNumbersRef.current.length
+    );
+    const number = availableNumbersRef.current.splice(index, 1)[0];
 
-    setGameState(prev => ({
+    setGameState((prev) => ({
       ...prev,
       currentNumber: number,
       calledNumbers: [...prev.calledNumbers, number],
@@ -66,8 +92,12 @@ export function useTambolaGame() {
     announceNumber(number);
   }, [announceNumber]);
 
+  /* ▶ START GAME */
   const startGame = useCallback(() => {
+    clearAllTimers();
+
     availableNumbersRef.current = Array.from({ length: 90 }, (_, i) => i + 1);
+
     setGameState({
       isRunning: true,
       isPaused: false,
@@ -79,72 +109,91 @@ export function useTambolaGame() {
       showFinale: false,
       pendingWinnerCategory: null,
     });
-    speak('Game starting! Get ready!');
-    setTimeout(() => callNextNumber(), 1000);
-  }, [callNextNumber, speak]);
 
-  const pauseGame = useCallback(() => {
-    setGameState(prev => ({ ...prev, isPaused: true }));
-  }, []);
-
-  const resumeGame = useCallback(() => {
-    setGameState(prev => ({ ...prev, isPaused: false, pendingWinnerCategory: null }));
-  }, []);
-
-  const claimPrize = useCallback((category: PrizeCategory) => {
-    setGameState(prev => ({
-      ...prev,
-      isPaused: true,
-      pendingWinnerCategory: category,
-    }));
-    speak(`${category === 'jaldi5' ? 'Jaldi 5' : category === 'housie' ? 'Full House' : category.replace(/([A-Z])/g, ' $1')} claimed! Please verify.`);
+    speak("Game starting. Get ready.");
   }, [speak]);
 
-  const confirmWinner = useCallback((name: string) => {
-    setGameState(prev => {
-      const newWinner: Winner = {
-        category: prev.pendingWinnerCategory!,
-        name,
-        timestamp: new Date(),
-      };
-      const newWinners = [...prev.winners, newWinner];
-      const allPrizesWon = PRIZE_ORDER.every(p => 
-        newWinners.some(w => w.category === p)
-      );
+  /* ⏸ HARD PAUSE (FREEZE AT ANY SECOND) */
+  const pauseGame = useCallback(() => {
+    clearAllTimers();
+    setGameState((prev) => ({ ...prev, isPaused: true }));
+  }, []);
 
-      if (allPrizesWon) {
-        speak(`Congratulations ${name}! All prizes have been won. Game complete!`);
+  /* ▶ RESUME */
+  const resumeGame = useCallback(() => {
+    setGameState((prev) => ({ ...prev, isPaused: false }));
+  }, []);
+
+  /* 🏆 CLAIM PRIZE (FREEZE ALWAYS) */
+  const claimPrize = useCallback(
+    (category: PrizeCategory) => {
+      clearAllTimers();
+
+      setGameState((prev) => ({
+        ...prev,
+        isPaused: true,
+        pendingWinnerCategory: category,
+      }));
+
+      speak("Prize claimed. Please verify.");
+    },
+    [speak]
+  );
+
+  /* ✅ CONFIRM WINNER */
+  const confirmWinner = useCallback(
+    (name: string) => {
+      setGameState((prev) => {
+        const winner: Winner = {
+          category: prev.pendingWinnerCategory!,
+          name,
+          timestamp: new Date(),
+        };
+
+        const winners = [...prev.winners, winner];
+        const allWon = PRIZE_ORDER.every((p) =>
+          winners.some((w) => w.category === p)
+        );
+
+        if (allWon) {
+          speak(`Congratulations ${name}. Game complete.`);
+          clearAllTimers();
+          return {
+            ...prev,
+            winners,
+            isGameComplete: true,
+            showFinale: true,
+            isRunning: false,
+            isPaused: false,
+            pendingWinnerCategory: null,
+          };
+        }
+
+        speak(`Congratulations ${name}.`);
         return {
           ...prev,
-          winners: newWinners,
+          winners,
           pendingWinnerCategory: null,
-          isGameComplete: true,
-          showFinale: true,
-          isRunning: false,
           isPaused: false,
         };
-      }
+      });
+    },
+    [speak]
+  );
 
-      speak(`Congratulations ${name}!`);
-      return {
-        ...prev,
-        winners: newWinners,
-        pendingWinnerCategory: null,
-        isPaused: false,
-      };
-    });
-  }, [speak]);
-
+  /* ❌ CANCEL CLAIM */
   const cancelClaim = useCallback(() => {
-    setGameState(prev => ({
+    clearAllTimers();
+    setGameState((prev) => ({
       ...prev,
       pendingWinnerCategory: null,
       isPaused: false,
     }));
   }, []);
 
+  /* 🔄 RESET */
   const resetGame = useCallback(() => {
-    if (timerRef.current) clearInterval(timerRef.current);
+    clearAllTimers();
     availableNumbersRef.current = [];
     setGameState({
       isRunning: false,
@@ -159,37 +208,35 @@ export function useTambolaGame() {
     });
   }, []);
 
-  const closeFinale = useCallback(() => {
-    setGameState(prev => ({ ...prev, showFinale: false }));
-  }, []);
-
-  // Timer logic
+  /* ⏱️ SINGLE SOURCE TIMER */
   useEffect(() => {
-    if (gameState.isRunning && !gameState.isPaused && !gameState.isGameComplete) {
-      timerRef.current = setInterval(() => {
-        setGameState(prev => {
-          if (prev.countdown <= 1) {
-            return prev;
-          }
-          return { ...prev, countdown: prev.countdown - 1 };
-        });
-      }, 1000);
-
-      return () => {
-        if (timerRef.current) clearInterval(timerRef.current);
-      };
+    if (
+      !gameState.isRunning ||
+      gameState.isPaused ||
+      gameState.isGameComplete ||
+      gameState.pendingWinnerCategory
+    ) {
+      return;
     }
-  }, [gameState.isRunning, gameState.isPaused, gameState.isGameComplete]);
 
-  // Call next number when countdown reaches 0
-  useEffect(() => {
-    if (gameState.countdown === 1 && gameState.isRunning && !gameState.isPaused) {
-      const timeout = setTimeout(() => {
-        callNextNumber();
-      }, 1000);
-      return () => clearTimeout(timeout);
-    }
-  }, [gameState.countdown, gameState.isRunning, gameState.isPaused, callNextNumber]);
+    timerRef.current = setInterval(() => {
+      setGameState((prev) => {
+        if (prev.countdown === 1) {
+          callNextNumber();
+          return { ...prev, countdown: CALL_INTERVAL };
+        }
+        return { ...prev, countdown: prev.countdown - 1 };
+      });
+    }, 1000);
+
+    return clearAllTimers;
+  }, [
+    gameState.isRunning,
+    gameState.isPaused,
+    gameState.isGameComplete,
+    gameState.pendingWinnerCategory,
+    callNextNumber,
+  ]);
 
   return {
     gameState,
@@ -200,6 +247,7 @@ export function useTambolaGame() {
     confirmWinner,
     cancelClaim,
     resetGame,
-    closeFinale,
+    closeFinale: () =>
+      setGameState((p) => ({ ...p, showFinale: false })),
   };
 }
