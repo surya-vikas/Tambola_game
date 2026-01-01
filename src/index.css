@@ -1,0 +1,314 @@
+@tailwind base;
+
+/* Firework animation */
+@keyframes firework {
+  0% {
+    transform: scale(0);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+@keyframes firework-particle {
+  0% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.animate-firework {
+  animation: firework 1.5s ease-out forwards;
+}
+
+.firework-burst {
+  position: relative;
+  width: 8px;
+  height: 8px;
+}
+
+.firework-burst::before,
+.firework-burst::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  box-shadow:
+    0 -80px 0 hsl(45, 100%, 50%),
+    0 80px 0 hsl(210, 100%, 55%),
+    80px 0 0 hsl(320, 100%, 55%),
+    -80px 0 0 hsl(145, 80%, 45%),
+    56px -56px 0 hsl(0, 100%, 65%),
+    -56px 56px 0 hsl(280, 100%, 60%),
+    56px 56px 0 hsl(45, 100%, 50%),
+    -56px -56px 0 hsl(210, 100%, 55%);
+  animation: firework-particle 1.5s ease-out forwards;
+}
+
+.firework-burst-large {
+  position: relative;
+  width: 12px;
+  height: 12px;
+}
+
+.firework-burst-large::before,
+.firework-burst-large::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  box-shadow:
+    0 -120px 0 hsl(45, 100%, 60%),
+    0 120px 0 hsl(210, 100%, 65%),
+    120px 0 0 hsl(320, 100%, 65%),
+    -120px 0 0 hsl(145, 80%, 55%),
+    85px -85px 0 hsl(0, 100%, 70%),
+    -85px 85px 0 hsl(280, 100%, 70%),
+    85px 85px 0 hsl(45, 100%, 60%),
+    -85px -85px 0 hsl(210, 100%, 65%),
+    0 -60px 0 hsl(180, 100%, 50%),
+    0 60px 0 hsl(60, 100%, 50%),
+    60px 0 0 hsl(300, 100%, 50%),
+    -60px 0 0 hsl(120, 100%, 50%);
+  animation: firework-particle 2s ease-out forwards;
+}
+
+/* Shimmer animation for winner cards */
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.animate-shimmer {
+  animation: shimmer 2s infinite;
+}
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap');
+
+@layer base {
+  :root {
+    --background: 222 47% 6%;
+    --foreground: 45 100% 96%;
+
+    --card: 222 47% 10%;
+    --card-foreground: 45 100% 96%;
+
+    --popover: 222 47% 10%;
+    --popover-foreground: 45 100% 96%;
+
+    --primary: 45 100% 50%;
+    --primary-foreground: 222 47% 6%;
+
+    --secondary: 210 100% 55%;
+    --secondary-foreground: 45 100% 96%;
+
+    --muted: 222 30% 18%;
+    --muted-foreground: 220 15% 55%;
+
+    --accent: 320 100% 55%;
+    --accent-foreground: 45 100% 96%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 45 100% 96%;
+
+    --border: 222 30% 20%;
+    --input: 222 30% 18%;
+    --ring: 45 100% 50%;
+
+    --radius: 0.75rem;
+
+    /* Custom colors */
+    --gold: 45 100% 50%;
+    --gold-light: 45 100% 70%;
+    --gold-dark: 45 100% 35%;
+    --electric-blue: 210 100% 55%;
+    --electric-blue-glow: 210 100% 65%;
+    --magenta: 320 100% 55%;
+    --success: 145 80% 45%;
+    --number-called: 45 100% 50%;
+    --number-default: 222 30% 25%;
+
+    /* Gradients */
+    --gradient-gold: linear-gradient(135deg, hsl(45, 100%, 60%), hsl(35, 100%, 45%));
+    --gradient-royal: linear-gradient(135deg, hsl(222, 47%, 12%), hsl(222, 47%, 6%));
+    --gradient-glow: radial-gradient(circle, hsl(45, 100%, 50%, 0.3), transparent 70%);
+    --gradient-celebration: linear-gradient(135deg, hsl(320, 100%, 55%), hsl(45, 100%, 50%), hsl(210, 100%, 55%));
+
+    /* Shadows */
+    --shadow-gold: 0 0 30px hsl(45, 100%, 50%, 0.4);
+    --shadow-glow: 0 0 40px hsl(210, 100%, 55%, 0.3);
+    --shadow-number: 0 4px 20px rgba(0, 0, 0, 0.5);
+
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-family: 'Inter', sans-serif;
+  }
+}
+
+@layer components {
+  .font-display {
+    font-family: 'Orbitron', sans-serif;
+  }
+
+  .number-cell {
+    @apply relative flex items-center justify-center rounded-lg font-display font-bold text-lg md:text-xl transition-all duration-300;
+    background: hsl(var(--number-default));
+    box-shadow: var(--shadow-number);
+  }
+
+  .number-cell.called {
+    background: var(--gradient-gold);
+    color: hsl(var(--primary-foreground));
+    box-shadow: var(--shadow-gold);
+    transform: scale(1.05);
+  }
+
+  .number-cell.current {
+    animation: pulse-glow 1s ease-in-out infinite;
+  }
+
+  .glow-text {
+    text-shadow: 0 0 20px hsl(var(--gold)), 0 0 40px hsl(var(--gold) / 0.5);
+  }
+
+  .glow-box {
+    box-shadow: var(--shadow-gold), inset 0 1px 0 hsl(var(--gold-light) / 0.3);
+  }
+
+  .panel-glass {
+    background: hsl(var(--card) / 0.9);
+    backdrop-filter: blur(12px);
+    border: 1px solid hsl(var(--border));
+  }
+
+  .countdown-ring {
+    stroke: hsl(var(--gold));
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 8px hsl(var(--gold) / 0.6));
+  }
+
+  .winner-card {
+    background: var(--gradient-gold);
+    box-shadow: var(--shadow-gold);
+  }
+}
+
+@layer utilities {
+  @keyframes pulse-glow {
+    0%, 100% {
+      box-shadow: var(--shadow-gold);
+      transform: scale(1.05);
+    }
+    50% {
+      box-shadow: 0 0 50px hsl(45, 100%, 50%, 0.8);
+      transform: scale(1.1);
+    }
+  }
+
+  @keyframes slide-up {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes scale-in {
+    from {
+      opacity: 0;
+      transform: scale(0.8);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  @keyframes confetti-fall {
+    0% {
+      transform: translateY(-100vh) rotate(0deg);
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(100vh) rotate(720deg);
+      opacity: 0;
+    }
+  }
+
+  .animate-slide-up {
+    animation: slide-up 0.5s ease-out forwards;
+  }
+
+  .animate-fade-in {
+    animation: fade-in 0.3s ease-out forwards;
+  }
+
+  .animate-scale-in {
+    animation: scale-in 0.4s ease-out forwards;
+  }
+
+  .animate-shimmer {
+    background: linear-gradient(90deg, transparent, hsl(var(--gold) / 0.3), transparent);
+    background-size: 200% 100%;
+    animation: shimmer 2s infinite;
+  }
+
+  .animate-float {
+    animation: float 3s ease-in-out infinite;
+  }
+
+  .animate-confetti {
+    animation: confetti-fall 3s linear forwards;
+  }
+}
