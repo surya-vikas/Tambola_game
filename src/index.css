@@ -312,3 +312,12 @@
     animation: confetti-fall 3s linear forwards;
   }
 }
+
+html,
+body,
+#root {
+  width: 100%;
+  overflow-x: hidden;
+    scrollbar-width: none;
+}
+

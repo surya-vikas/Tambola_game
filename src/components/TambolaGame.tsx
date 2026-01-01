@@ -46,17 +46,9 @@ export function TambolaGame() {
   };
 
   return (
-    <div className="min-h-screen bg-background p-4 md:p-6">
+<div className="min-h-screen bg-background p-4 md:p-6 overflow-x-hidden">
       {/* 🎉 Celebration Overlay */}
-      <WinnerCelebration
-        show={showCelebration}
-        category={celebrationCategory}
-        onFinish={() => {
-          setShowCelebration(false);
-          setCelebrationCategory(null);
-          resumeGame(); // ▶ resume AFTER celebration
-        }}
-      />
+      
 
       {/* Header */}
       <header className="text-center mb-6">
